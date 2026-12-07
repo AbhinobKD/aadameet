@@ -238,4 +238,4 @@ A recent browser with service worker, WebRTC and Web Crypto support is required,
 
 ## License
 
-No license has been chosen yet. Add a `LICENSE` file (for example MIT) to state how others may use this code.
+No license has been chosen yet. 
