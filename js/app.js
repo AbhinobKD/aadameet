@@ -11,12 +11,17 @@ let client,me,cur='lab',seq=0,backlog=[],skipped=0,fx={},pins=[],ctx=null,curTs=
 const list=$('#msgs'),input=$('#in');
 
 /* theme */
-const setTheme=t=>{document.documentElement.dataset.theme=t;S.set('theme',t);document.querySelector('meta[name=theme-color]').content=t==='dark'?'#172025':'#3f8f86';$('#theme .mi').textContent=t==='dark'?'light_mode':'dark_mode'};
+/* browser/system bars follow the screen: chat shows the header colour (--panel) at the top, every other screen shows the page background (--bg) */
+const chrome=()=>{const cs=getComputedStyle(document.documentElement),c=cs.getPropertyValue($('#app').classList.contains('on')?'--panel':'--bg').trim();document.querySelectorAll('meta[name=theme-color]').forEach(m=>{m.removeAttribute('media');m.content=c})};
+const setTheme=t=>{document.documentElement.dataset.theme=t;S.set('theme',t);chrome();$('#theme .mi').textContent=t==='dark'?'light_mode':'dark_mode'};
 setTheme(S.get('theme',matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light'));
 $('#theme').onclick=()=>setTheme(document.documentElement.dataset.theme==='dark'?'light':'dark');
 
 function toast(t,ms){document.querySelector('.toast')?.remove();const d=el('toast',t);document.body.append(d);setTimeout(()=>d.remove(),ms||2400)}
-function sheet(t,node){$('#sht').textContent=t;const b=$('#shb');b.replaceChildren(node);$('#bg').classList.add('on')}
+function sheet(t,node,back){$('#sht').textContent=t;const b=$('#shb');b.replaceChildren(node);
+ const h=$('#sht').parentElement;h.querySelector('.shb')?.remove();
+ if(back){const k=document.createElement('button');k.type='button';k.className='ib shb';k.setAttribute('aria-label','Back');k.title='Back';k.innerHTML='<span class="mi">arrow_back</span>';k.onclick=()=>back();h.prepend(k)}
+ $('#bg').classList.add('on')}
 const closeSheet=()=>{$('#bg').classList.remove('on');$('#shb').replaceChildren()};
 $('#shx').onclick=closeSheet;$('#bg').onclick=e=>{if(e.target.id==='bg')closeSheet()};
 addEventListener('keydown',e=>{if(e.key==='Escape'){closeSheet();$('#side').classList.remove('open');$('#scrim').classList.remove('on')}});
@@ -57,14 +62,19 @@ function choice(ld,title,desc,n,fn,cls){
  b.append(ld,w);if(n)b.append(el('bd',n));b.onclick=fn;return b}
 function showPick(step){
  popClose?.();stopTyping();setCtx(null);cur='';pickStep=step||'home';pickOn=true;drawer(false);
- $('#app').classList.remove('on');$('#pick').style.display='';renderPick()}
+ $('#app').classList.remove('on');chrome();$('#pick').style.display='';renderPick()}
 function enterThread(id){
- pickOn=false;$('#pick').style.display='none';$('#app').classList.add('on');openThread(id);
+ pickOn=false;$('#pick').style.display='none';$('#app').classList.add('on');chrome();openThread(id);
  if(!history.state?.aadaChat){try{history.pushState({aadaChat:1},'')}catch{}}
  if(id==='lab'&&!joinedShown){joinedShown=true;sys('You joined the lab')}}
 function renderPick(){
  if(!pickOn)return;const c=$('#pickc');c.replaceChildren();
- const lg=el('logo'),h=document.createElement('h1'),sb=el('sub');lg.innerHTML='<span class="mi">forum</span>';c.append(lg,h,sb);
+ const lg=el('logo'),h=document.createElement('h1'),sb=el('sub');lg.innerHTML='<span class="mi">forum</span>';
+ c.classList.toggle('inner',pickStep!=='home');
+ if(pickStep==='home')c.append(lg,h,sb);
+ else{ /* sub-steps: a compact top bar with the Back arrow, then the title, so Back sits in the thumb-and-eye zone at the top */
+  const bar=el('pbar'),bk=document.createElement('button');bk.type='button';bk.className='ib pbk';bk.setAttribute('aria-label','Back to chat types');bk.title='Back';
+  bk.innerHTML='<span class="mi">arrow_back</span>';bk.onclick=()=>{pickStep='home';renderPick()};bar.append(bk,h);c.append(bar,sb)}
  if(pickStep==='home'){
   const online=[...users.values()].filter(u=>u.online).length+1,dmUnread=Object.entries(unr).reduce((a,[k,v])=>k==='lab'?a:a+v,0);
   h.textContent='Hi, '+me.name.split(/\s+/)[0];sb.textContent='What kind of chat do you want?';
@@ -76,15 +86,14 @@ function renderPick(){
   h.textContent='Stream a video';sb.textContent='Who should be able to watch?';const box=el('plist'),go=id=>{enterThread(id);$('#sfi').click()};
   box.append(choice(lead('groups'),'Group chat','Everyone in the lab',0,()=>go('lab')));
   [...users].map(([id,u])=>({id,...u})).sort((a,b)=>(b.online-a.online)||a.name.localeCompare(b.name)).forEach(u=>{const a=el('av',ini(u.name));a.style.background=color(u.name);box.append(choice(a,u.name,u.online?'Online (private)':'Away',0,()=>go(u.id),u.online?'on':'off'))});
-  const back=document.createElement('button');back.type='button';back.className='pback';back.innerHTML='<span class="mi">arrow_back</span>';back.append('Back');back.onclick=()=>{pickStep='home';renderPick()};c.append(box,back)}
+  c.append(box)}
  else{
   h.textContent='Private chat';sb.textContent='Pick someone to message.';
   const others=[...users].map(([id,u])=>({id,...u})).sort((a,b)=>(b.online-a.online)||a.name.localeCompare(b.name)),box=el('plist');
   if(!others.length)box.append(el('sub','Nobody else has joined yet. People show up here as they arrive.'));
   others.forEach(u=>{const a=el('av',ini(u.name));a.style.background=color(u.name);
    box.append(choice(a,u.name,(liveBy(u.id)?'▶ Streaming · ':'')+(u.online?'Online':'Away'),unr[u.id],()=>enterThread(u.id),u.online?'on':'off'))});
-  const back=document.createElement('button');back.type='button';back.className='pback';back.innerHTML='<span class="mi">arrow_back</span>';back.append('Back');back.onclick=()=>{pickStep='home';renderPick()};
-  c.append(box,back)}}
+  c.append(box)}}
 /* back to the chooser: the header arrow, the sidebar swap button and the phone's back gesture all end up in showPick() */
 function leaveThread(){if(history.state?.aadaChat)history.back();else showPick()}
 $('#back').onclick=leaveThread;$('#home').onclick=leaveThread;
@@ -747,7 +756,7 @@ const PWROW='<span class="pw"><input type="password" autocomplete="off"><button 
 async function vUnlockUI(m){
  const w=el(),sv=ownerOf(m.id)===myId?await vLoadPw(m.id):null;
  w.innerHTML='<p class="sub" style="margin:0 0 14px"></p><label>Password'+PWROW+'</label><p class="err" role="alert"></p><div class="acts"></div>';
- const pw=w.querySelector('input'),err=w.querySelector('.err'),go=btn('Unlock & download',null,1);w.querySelector('.acts').append(btn('Back',vaultOpen),go);eyeFor(pw,w.querySelector('.eye'));
+ const pw=w.querySelector('input'),err=w.querySelector('.err'),go=btn('Unlock & download',null,1);w.querySelector('.acts').append(go);eyeFor(pw,w.querySelector('.eye'));
  w.querySelector('.sub').textContent=m.t+' · '+fmtSize(m.size)+(sv?' · your saved password is filled in':'');if(sv)pw.value=sv;
  go.onclick=async()=>{const p=pw.value;if(!p)return;const w0=vWait(m.id);if(w0)return err.textContent='Too many wrong tries. Wait '+w0+' s.';
   err.textContent='';go.disabled=true;go.textContent='Checking…';
@@ -755,7 +764,7 @@ async function vUnlockUI(m){
    delete vst.fail[m.id];const parts=await vFetch(m,key,f=>go.textContent='Downloading '+Math.round(f*100)+'%');go.textContent='Unzipping…';
    const z=new Uint8Array(await new Blob(parts).arrayBuffer());vOpened(m,z,zipList(z,CFG.vmax),p)}
   catch(e){err.textContent=e?.message==='pw'?'Wrong password.':e?.message==='timeout'?'Some pieces never arrived. The file may have expired.':e?.message==='offline'?'Offline. Reconnecting…':'This file is damaged or was replaced, so it cannot be opened.';go.disabled=false;go.textContent='Unlock & download'}};
- sheet('Unlock file',w);setTimeout(()=>pw.focus(),50)}
+ sheet('Unlock file',w,vaultOpen);setTimeout(()=>pw.focus(),50)}
 const vSave=(blob,name)=>{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),6e4)};
 /* standard AES-256 .zip for other apps: the library loads only when this button is used (pinned version) */
 const ZIPJS='https://cdn.jsdelivr.net/npm/@zip.js/zip.js@2.24.0/dist/zip.min.js';
@@ -768,12 +777,12 @@ function vOpened(m,z,fl,pass){
  w.append(el('sub','Unlocked. Save the files you need, or take everything as one password-protected .zip (AES-256) that opens in 7-Zip, WinRAR, Keka and similar apps with this same password.'));
  fl.forEach(f=>{const r=el('file');r.innerHTML='<span class="mi">description</span><div><b></b><small></small></div>';r.querySelector('b').textContent=f.name;r.querySelector('small').textContent=fmtSize(f.us);
   r.append(btn('Save',async()=>{try{vSave(new Blob([await zipGet(z,f)]),f.name)}catch{toast('This file is damaged.')}}));w.append(r)});
- a.style.marginTop='12px';a.append(btn('Back',vaultOpen),zb);w.append(a);sheet('Unlocked',w)}
+ a.style.marginTop='12px';a.append(zb);w.append(a);sheet('Unlocked',w,vaultOpen)}
 async function vShowPw(m){
  const pw=await vLoadPw(m.id),w=el(),box=el('url',pw?'••••••••••••':'No password is saved on this device. Only you know it.'),a=el('acts');
- w.append(el('sub','Kept only on this device, encrypted. It is never sent anywhere.'),box,a);a.append(btn('Back',vaultOpen));
+ w.append(el('sub','Kept only on this device, encrypted. It is never sent anywhere.'),box,a);
  if(pw){a.append(btn('Show for 15 s',()=>{box.textContent=pw;setTimeout(()=>{if(box.isConnected)box.textContent='••••••••••••'},15e3)}),btn('Copy',()=>navigator.clipboard?.writeText(pw).then(()=>toast('Copied'),()=>toast('Copy failed')),1))}
- sheet('Password for '+m.t,w)}
+ sheet('Password for '+m.t,w,vaultOpen)}
 async function vDel(m){
  if(!confirm('Delete “'+m.t+'” from the vault for everyone?'))return;
  try{await vPublish(m.sc,(vst.idx.get(vIdx(myId,m.sc))?.items||[]).filter(x=>x.id!==m.id))}catch{return toast('Could not delete. Try again.')}
@@ -795,10 +804,10 @@ function vCodeUI(code,title){const w=el(),a=el('acts');
  w.append(el('sub','Anyone with this code and the password can open “'+title+'” from any phone, even outside this chat. Share the two through different channels.'),el('url',fmtCode(code)),a);
  a.append(btn('Done',vaultOpen),btn('Copy',()=>navigator.clipboard?.writeText(fmtCode(code)).then(()=>toast('Copied'),()=>toast('Copy failed'))),btn('Send in chat',()=>{send('Vault code for “'+title+'”: '+fmtCode(code));closeSheet()},1));sheet('Access code',w)}
 function vCodeIn(){const w=el();w.innerHTML='<label>Access code<input autocomplete="off" autocapitalize="characters" placeholder="XXXX-XXXX-XXXX-XXXX"></label><p class="err" role="alert"></p><div class="acts"></div>';
- const i=w.querySelector('input'),err=w.querySelector('.err'),go=btn('Find file',null,1);w.querySelector('.acts').append(btn('Back',vaultOpen),go);
+ const i=w.querySelector('input'),err=w.querySelector('.err'),go=btn('Find file',null,1);w.querySelector('.acts').append(go);
  go.onclick=async()=>{err.textContent='';go.disabled=true;go.textContent='Looking…';
   try{vUnlockUI(await vByCode(i.value))}catch(e){err.textContent=e.message==='fmt'?'The code has 16 letters and numbers.':e.message==='offline'?'Offline. Reconnecting…':e.message==='none'?'No file found for this code. It may have expired or been deleted.':'That entry is damaged.';go.disabled=false;go.textContent='Find file'}};
- sheet('Open with a code',w);setTimeout(()=>i.focus(),50)}
+ sheet('Open with a code',w,vaultOpen);setTimeout(()=>i.focus(),50)}
 async function vDelHid(m){if(!confirm('Delete “'+m.t+'” for good? Its access code stops working.'))return;
  if(client?.connected){clearSlot(m.ht);if(vRing()-m.a<=CFG.vslots)for(let i=0;i<m.n;i++)client.publish(vTopic(myId,(m.a+i)%CFG.vslots),'',{qos:1,retain:true})}
  S.set('vhid',S.get('vhid',[]).filter(x=>x.id!==m.id));vDelPw(m.id);toast('Deleted');vaultUI()}
