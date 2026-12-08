@@ -5,7 +5,7 @@
    open and nobody is stuck on an old copy. Only change VERSION when you add, rename or remove a file in PRECACHE. */
 importScripts('js/stream-sw.js');          /* must stay first: it registers the /__aadastream/ fetch handler */
 
-const VERSION = 'v1';
+const VERSION = 'v2';
 const SHELL = 'aadameet-shell-' + VERSION;
 const RUNTIME = 'aadameet-runtime';         /* fonts and the MQTT library from their CDNs */
 const PRECACHE = [
