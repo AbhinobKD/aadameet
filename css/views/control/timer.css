@@ -1,0 +1,121 @@
+/* Controller timer drum picker — scoped under .v-control */
+/* ── Device Action Buttons (legacy, hidden) ── */
+    .v-control .device-actions-row { display: none; }
+
+    /* ── Timer Inline Drum Picker ── */
+    .v-control .timer-picker {
+      display: flex; align-items: center; justify-content: center;
+      gap: 0; padding: 20px 0 24px;
+      position: relative; user-select: none;
+    }
+    .v-control .timer-picker-colon {
+      font-size: 52px; font-weight: 200; color: var(--text-tertiary);
+      line-height: 1; padding: 0 2px; flex-shrink: 0;
+      letter-spacing: -2px; margin-bottom: 2px;
+    }
+    .v-control .timer-picker-col {
+      display: flex; flex-direction: column;
+      width: 88px; height: 160px;
+      overflow-y: scroll; overflow-x: hidden;
+      scroll-snap-type: y mandatory;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+      position: relative; z-index: 1;
+      -webkit-mask-image: linear-gradient(
+        to bottom,
+        transparent 0%,
+        rgba(0,0,0,0.15) 20%,
+        black 40%,
+        black 60%,
+        rgba(0,0,0,0.15) 80%,
+        transparent 100%
+      );
+      mask-image: linear-gradient(
+        to bottom,
+        transparent 0%,
+        rgba(0,0,0,0.15) 20%,
+        black 40%,
+        black 60%,
+        rgba(0,0,0,0.15) 80%,
+        transparent 100%
+      );
+    }
+    .v-control .timer-picker-col::-webkit-scrollbar { display: none; }
+    .v-control .timer-picker-item {
+      flex-shrink: 0; height: 64px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 52px; font-weight: 200; letter-spacing: -2px;
+      color: var(--text-primary);
+      scroll-snap-align: center;
+      font-variant-numeric: tabular-nums;
+      line-height: 1;
+    }
+    /* Spacers: (160 - 64) / 2 = 48px */
+    .v-control .timer-picker-spacer { flex-shrink: 0; height: 48px; }
+    /* Label below each col */
+    .v-control .timer-picker-col-wrap {
+      display: flex; flex-direction: column; align-items: center; gap: 0;
+    }
+    .v-control .timer-picker-label {
+      font-size: 10px; font-weight: 700; text-transform: uppercase;
+      letter-spacing: 1.4px; color: var(--text-tertiary);
+      margin-top: -2px;
+    }
+    /* Selection highlight line above/below selected item */
+    .v-control .timer-picker-col-wrap {
+      position: relative;
+    }
+    .v-control .timer-picker-col-wrap::before,
+    .v-control .timer-picker-col-wrap::after {
+      content: '';
+      position: absolute; left: 4px; right: 4px;
+      height: 1px; background: var(--border);
+      pointer-events: none; z-index: 10;
+    }
+    .v-control .timer-picker-col-wrap::before { top: calc(50% - 32px); }
+    .v-control .timer-picker-col-wrap::after  { top: calc(50% + 32px); }
+    /* Drum tap-to-edit input */
+    .v-control .timer-picker-col-wrap { position: relative; }
+    .v-control .drum-tap-input {
+      position: absolute; top: 50%; left: 50%;
+      transform: translate(-50%, -50%);
+      width: 80px; height: 64px;
+      background: var(--surface);
+      border: 2px solid var(--active-blue);
+      border-radius: 10px;
+      text-align: center;
+      font-size: 42px; font-weight: 200;
+      letter-spacing: -1px;
+      color: var(--text-primary);
+      font-variant-numeric: tabular-nums;
+      font-family: inherit;
+      outline: none;
+      z-index: 20;
+      caret-color: var(--active-blue);
+      -moz-appearance: textfield;
+      padding: 0;
+    }
+    .v-control .drum-tap-input::-webkit-outer-spin-button,
+    .v-control .drum-tap-input::-webkit-inner-spin-button { -webkit-appearance: none; }
+    .v-control .timer-action-row {
+      display: flex; gap: 6px; margin-bottom: 12px;
+    }
+    .v-control .timer-action-chip {
+      flex: 1; padding: 10px 6px; border-radius: var(--radius-sm);
+      background: var(--surface-secondary); border: 1px solid var(--border);
+      font-size: 12px; font-weight: 700; color: var(--text-secondary);
+      text-align: center; cursor: pointer; transition: all 0.15s;
+    }
+    .v-control .timer-action-chip:active { transform: scale(0.95); }
+    .v-control .timer-action-chip.selected {
+      background: rgba(10,132,255,0.12); border-color: rgba(10,132,255,0.3);
+      color: var(--active-blue);
+    }
+    .v-control .timer-quick-row { display: flex; gap: 6px; margin-bottom: 16px; }
+    .v-control .timer-quick-chip {
+      flex: 1; padding: 8px 4px; border-radius: var(--radius-sm);
+      background: var(--surface-secondary); border: 1px solid var(--border);
+      font-size: 11px; font-weight: 700; color: var(--text-secondary);
+      text-align: center; cursor: pointer; transition: all 0.15s;
+    }
+    .v-control .timer-quick-chip:active { transform: scale(0.95); opacity: 0.7; }

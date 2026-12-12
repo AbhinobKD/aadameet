@@ -1,19 +1,30 @@
 {
   "id": "./",
-  "name": "AADAmeet · Discussion Lab",
-  "short_name": "AADAmeet",
-  "description": "Private discussion lab with chat, file sharing and same-Wi-Fi video streaming.",
+  "name": "AADAconnect",
+  "short_name": "AADAconnect",
+  "description": "Smart home control \u2014 devices, rooms and Wi-Fi setup in one app.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "orientation": "any",
-  "background_color": "#0e1417",
-  "theme_color": "#0e1417",
-  "lang": "en",
-  "categories": ["education", "social"],
+  "orientation": "portrait",
+  "background_color": "#000000",
+  "theme_color": "#000000",
+  "categories": [
+    "utilities",
+    "lifestyle"
+  ],
   "icons": [
-    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
-    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
-    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+    {
+      "src": "assets/logos/AADAconnect_logo_(192X192).png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "assets/logos/AADAconnect_logo_(512X512).png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
   ]
 }

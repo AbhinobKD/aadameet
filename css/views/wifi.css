@@ -1,0 +1,238 @@
+/* Wi-Fi setup view — scoped under .v-wifi (design tokens come from css/base/tokens.css) */
+/* ── App Shell ── */
+    .v-wifi .app {
+      width: 100%; max-width: 430px;
+      height: 100%;
+      overflow-y: auto; overflow-x: hidden; scrollbar-width: none;
+      padding: 0 0 calc(160px + env(safe-area-inset-bottom, 0px));
+      margin: 0 auto;
+      position: relative;
+      background: var(--bg);
+    }
+
+    /* ── Header ── */
+    .v-wifi .header {
+      padding: calc(32px + env(safe-area-inset-top, 0px)) 24px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+    }
+    .v-wifi .header-left {}
+    .v-wifi .sub-greeting {
+      font-size: 13px; color: var(--text-secondary);
+      font-weight: 600; margin-bottom: 6px;
+    }
+    .v-wifi .page-title {
+      font-size: 34px; font-weight: 700;
+      letter-spacing: -0.8px; line-height: 1.1;
+      color: var(--text-primary);
+    }
+
+    /* Back button */
+    .v-wifi .back-btn {
+      width: 44px; height: 44px; border-radius: 50%;
+      background: var(--surface); border: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: center;
+      cursor: pointer; box-shadow: var(--shadow-sm);
+      transition: var(--transition); color: var(--text-secondary);
+      font-size: 18px; flex-shrink: 0; align-self: flex-start; margin-top: 8px;
+    }
+    .v-wifi .back-btn:active { transform: scale(0.92); }
+
+    /* ── Section Label ── */
+    .v-wifi .section-label {
+      font-size: 11px; font-weight: 700; text-transform: uppercase;
+      letter-spacing: 2px; color: var(--text-secondary);
+      padding: 0 24px; margin: 24px 0 12px;
+    }
+
+
+    /* ── Device Tile ── */
+    .v-wifi .content { padding: 0 24px; }
+
+    .v-wifi .device-tile {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius-lg); padding: 18px 20px;
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 12px; box-shadow: var(--shadow-sm);
+    }
+    .v-wifi .device-tile-left { display: flex; align-items: center; gap: 14px; }
+    .v-wifi .device-tile-icon {
+      width: 46px; height: 46px; border-radius: 50%;
+      background: var(--online-dim);
+      border: 1px solid rgba(48,209,88,0.25);
+      display: flex; align-items: center; justify-content: center;
+      color: var(--online); font-size: 1.1rem; flex-shrink: 0;
+    }
+    [data-theme="light"] .v-wifi .device-tile-icon {
+      background: rgba(52,199,89,0.12);
+      border-color: rgba(52,199,89,0.25);
+    }
+    .v-wifi .device-tile-label {
+      font-size: 11px; font-weight: 700; text-transform: uppercase;
+      letter-spacing: 1.5px; color: var(--text-secondary); margin-bottom: 4px;
+    }
+    .v-wifi .device-tile-code {
+      font-size: 15px; font-weight: 600;
+      color: var(--text-primary); letter-spacing: 0.5px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* ── Info Card ── */
+    .v-wifi .info-card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius-lg); padding: 20px;
+      box-shadow: var(--shadow-sm);
+    }
+    .v-wifi .info-card-title {
+      font-size: 14px; font-weight: 600; color: var(--text-primary);
+      margin-bottom: 16px; display: flex; align-items: center; gap: 8px;
+    }
+    .v-wifi .info-card-title i { color: var(--active-blue); font-size: 14px; }
+
+    .v-wifi .steps { display: flex; flex-direction: column; gap: 14px; }
+    .v-wifi .step { display: flex; align-items: flex-start; gap: 12px; }
+    .v-wifi .step-num {
+      width: 24px; height: 24px; border-radius: 50%;
+      background: var(--surface-secondary); border: 1px solid var(--border-strong);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 11px; font-weight: 700; color: var(--text-secondary);
+      flex-shrink: 0; margin-top: 1px;
+    }
+    .v-wifi .step-text { font-size: 13px; color: var(--text-secondary); line-height: 1.6; }
+    .v-wifi .step-text strong { color: var(--text-primary); font-weight: 600; }
+
+    /* ── Form Card ── */
+    .v-wifi .form-card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius-lg); padding: 20px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .v-wifi .form-group { margin-bottom: 16px; }
+    .v-wifi .form-group:last-of-type { margin-bottom: 0; }
+
+    .v-wifi .field-label {
+      display: block; font-size: 11px; font-weight: 700;
+      text-transform: uppercase; letter-spacing: 1.5px;
+      color: var(--text-secondary); margin-bottom: 8px; padding-left: 2px;
+    }
+
+    .v-wifi .input-wrapper { position: relative; }
+
+    .v-wifi .input-icon {
+      position: absolute; left: 16px; top: 50%;
+      transform: translateY(-50%);
+      width: 16px; height: 16px;
+      stroke: var(--text-secondary); pointer-events: none;
+    }
+
+    .v-wifi .password-toggle {
+      position: absolute; right: 16px; top: 50%;
+      transform: translateY(-50%);
+      width: 16px; height: 16px;
+      stroke: var(--text-secondary); cursor: pointer;
+      z-index: 10; transition: opacity 0.15s;
+    }
+    .v-wifi .password-toggle:active { opacity: 0.6; }
+
+    .v-wifi input {
+      width: 100%; padding: 14px 16px 14px 44px;
+      background: var(--surface-secondary); border: 1px solid var(--border);
+      border-radius: var(--radius-sm); color: var(--text-primary);
+      font-size: 14px; font-family: 'Inter', sans-serif; outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    .v-wifi input.has-toggle { padding-right: 44px; }
+    .v-wifi input:focus {
+      border-color: var(--active-blue);
+      box-shadow: 0 0 0 3px rgba(10,132,255,0.15);
+    }
+    .v-wifi input::placeholder { color: var(--text-secondary); }
+
+    .v-wifi .form-divider { height: 1px; background: var(--border); margin: 16px 0; }
+
+    /* ── Buttons ── */
+    .v-wifi .btn-row { display: flex; gap: 10px; margin-top: 20px; }
+
+    .v-wifi .btn-primary {
+      flex: 2; padding: 15px;
+      background: var(--active-light); border: none;
+      border-radius: var(--radius-md); color: #fff;
+      font-weight: 700; font-size: 14px; font-family: 'Inter', sans-serif;
+      cursor: pointer; transition: var(--transition);
+      box-shadow: 0 6px 20px rgba(255,149,0,0.3);
+    }
+    .v-wifi .btn-primary:active { transform: scale(0.97); opacity: 0.9; }
+    .v-wifi .btn-primary:disabled { opacity: 0.45; cursor: not-allowed; transform: none; box-shadow: none; }
+
+    .v-wifi .btn-secondary {
+      flex: 1; padding: 15px;
+      background: var(--surface-secondary); border: 1px solid var(--border);
+      border-radius: var(--radius-md); color: var(--text-secondary);
+      font-weight: 600; font-size: 14px; font-family: 'Inter', sans-serif;
+      cursor: pointer; transition: var(--transition);
+    }
+    .v-wifi .btn-secondary:active { transform: scale(0.97); }
+
+
+    /* ── Status Message ── */
+    .v-wifi .status-msg {
+      margin-top: 14px; padding: 13px 16px;
+      border-radius: var(--radius-sm); font-size: 13px; font-weight: 500;
+      display: none; line-height: 1.5;
+      animation: fadeIn 0.25s ease;
+    }
+    @keyframes fadeIn { from{opacity:0;transform:translateY(-4px)} to{opacity:1;transform:translateY(0)} }
+    .v-wifi .status-msg.info    { display:block; background:rgba(10,132,255,0.1); border:1px solid rgba(10,132,255,0.25); color:var(--active-blue); }
+    .v-wifi .status-msg.success { display:block; background:var(--online-dim); border:1px solid rgba(48,209,88,0.3); color:var(--online); }
+    .v-wifi .status-msg.error   { display:block; background:var(--danger-dim); border:1px solid rgba(255,69,58,0.25); color:var(--danger); }
+
+    /* ── Nav Dock ── */
+    .v-wifi .bottom-nav-wrap {
+      position: fixed;
+      bottom: 0; left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 430px;
+      padding: 12px 20px calc(28px + env(safe-area-inset-bottom, 0px));
+      background: linear-gradient(to top, var(--bg) 60%, transparent);
+      z-index: 100;
+      pointer-events: none;
+    }
+    .v-wifi .bottom-nav {
+      display: flex; justify-content: space-around; align-items: center;
+      background: var(--nav-bg); backdrop-filter: blur(28px); -webkit-backdrop-filter: blur(28px);
+      border: 1px solid var(--border); border-radius: var(--radius-xl);
+      padding: 0 8px; height: 72px;
+      box-shadow: var(--shadow-md);
+      pointer-events: all;
+    }
+    .v-wifi .nav-item {
+      display: flex; flex-direction: column; align-items: center; gap: 3px;
+      color: var(--text-secondary); font-size: 10px; font-weight: 600; cursor: pointer;
+      padding: 4px 2px; transition: var(--transition); flex: 1; opacity: 0.35;
+      pointer-events: none;
+    }
+    .v-wifi .nav-item.clickable { opacity: 1; pointer-events: auto; }
+    .v-wifi .nav-item.active { color: var(--text-primary); opacity: 1; }
+    .v-wifi .nav-icon {
+      display: flex; align-items: center; justify-content: center;
+      transition: var(--transition); padding: 6px 14px; border-radius: 100px;
+      background: transparent;
+    }
+    .v-wifi .nav-icon svg { width: 20px; height: 20px; fill: currentColor; transition: var(--transition); }
+    .v-wifi .nav-item.active .nav-icon {
+      background: var(--text-primary); color: var(--bg);
+      transform: translateY(-2px); box-shadow: 0 6px 16px rgba(0,0,0,0.15);
+    }
+    .v-wifi .nav-item.active.clickable { pointer-events: auto; }
+    [data-theme="dark"] .v-wifi .nav-item.active .nav-icon { box-shadow: 0 6px 16px rgba(255,255,255,0.15); }
+
+    .v-wifi .nav-add .nav-icon {
+      background: var(--active-light) !important; color: #fff;
+      transform: translateY(-2px); box-shadow: 0 6px 16px rgba(255,149,0,0.4);
+      opacity: 0.35;
+    }
+
+.v-wifi .app::-webkit-scrollbar { display: none; }

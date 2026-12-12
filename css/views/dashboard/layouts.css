@@ -1,0 +1,107 @@
+/* Dashboard grid layout variants (grid/list/bento/compact) — scoped under .v-dashboard */
+/* ── Bento layout — count-aware via data-count on the grid ── */
+.v-dashboard .device-grid.layout-bento { grid-template-columns: 1fr 1fr; }
+
+/* Hero card: spans full width.
+   DOM order (after stampBentoCount rearranges): img → d-header → d-bottom
+   Grid: col1=image, col2=content (header on row1, d-bottom on row2) */
+.v-dashboard .device-grid.layout-bento .bento-hero {
+  grid-column: span 2;
+  display: grid !important;
+  grid-template-columns: 118px 1fr !important;
+  grid-template-rows: auto auto !important;
+  grid-template-areas:
+    "img  header"
+    "img  bottom" !important;
+  min-height: 120px !important;
+  padding: 14px 16px !important;
+  gap: 0 !important;
+}
+
+/* Image: left column, both rows */
+.v-dashboard .device-grid.layout-bento .bento-hero .d-model-large {
+  grid-area: img !important;
+  position: static !important;
+  width: 118px !important;
+  height: 118px !important;
+  object-fit: contain !important;
+  align-self: end !important;
+  justify-self: start !important;
+  bottom: auto; left: auto; right: auto; top: auto;
+  transform: none !important;
+  z-index: auto;
+  margin-bottom: -2px;
+  filter: drop-shadow(0 15px 25px rgba(0,0,0,0.15));
+}
+.v-dashboard .device-card.online.bento-hero .d-model-large {
+  filter: drop-shadow(0 20px 30px rgba(16,185,129,0.35)) !important;
+  transform: scale(1.04) !important;
+}
+[data-theme="dark"] .v-dashboard .device-grid.layout-bento .bento-hero .d-model-large {
+  filter: drop-shadow(0 15px 25px rgba(0,0,0,0.6)) !important;
+}
+.v-dashboard .device-grid.layout-bento .bento-hero .d-model-large.centered {
+  left: auto !important; transform: none !important;
+}
+.v-dashboard .device-card.online.bento-hero .d-model-large.centered {
+  transform: scale(1.04) !important;
+}
+
+/* Header: right column top row */
+.v-dashboard .device-grid.layout-bento .bento-hero .d-header {
+  grid-area: header !important;
+  width: auto !important;         /* override base width:100% */
+  min-width: 0 !important;
+  padding-left: 12px !important;
+  align-items: flex-start !important;
+  align-self: center !important;
+}
+.v-dashboard .device-grid.layout-bento .bento-hero .d-info {
+  min-width: 0 !important;
+  flex: 1 !important;
+}
+.v-dashboard .device-grid.layout-bento .bento-hero .d-name {
+  font-size: 16px !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+}
+.v-dashboard .device-grid.layout-bento .bento-hero .d-state {
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+}
+
+/* d-bottom (toggle): right column bottom row */
+.v-dashboard .device-grid.layout-bento .bento-hero .d-bottom {
+  grid-area: bottom !important;
+  width: auto !important;         /* override base width:100% */
+  padding-left: 12px !important;
+  padding-top: 8px !important;
+  margin-top: 0 !important;
+  align-self: end !important;
+}
+
+/* 2 devices: two equal square cards */
+.v-dashboard .device-grid.layout-bento[data-count="2"] .device-card { min-height: 160px; }
+
+/* 4 devices: 2×2 grid, all equal */
+.v-dashboard .device-grid.layout-bento[data-count="4"] .device-card { min-height: 155px; }
+
+/* 5 devices: hero + 2×2 below — non-hero cards slightly smaller */
+.v-dashboard .device-grid.layout-bento[data-count="5"] .device-card:not(.bento-hero) { min-height: 145px; }
+
+
+
+/* ── Compact layout ── */
+.v-dashboard .device-grid.layout-compact { grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
+.v-dashboard .device-grid.layout-compact .device-card { min-height: 110px; padding: 12px; border-radius: var(--radius-sm); }
+/* Hide big device image — cards are too small */
+.v-dashboard .device-grid.layout-compact .d-model-large { display: none; }
+.v-dashboard .device-grid.layout-compact .d-icon { width: 38px; height: 38px; border-radius: 11px; font-size: 16px; }
+.v-dashboard .device-grid.layout-compact .d-name { font-size: 12px; }
+.v-dashboard .device-grid.layout-compact .d-state { font-size: 9.5px; }
+.v-dashboard .device-grid.layout-compact .d-status-row { gap: 4px; }
+.v-dashboard .device-grid.layout-compact .d-bottom { padding-top: 8px; }
+.v-dashboard .device-grid.layout-compact .card-toggle { width: 26px; height: 26px; }
+.v-dashboard .device-grid.layout-compact .card-toggle-track i { font-size: 9px; }

@@ -1,0 +1,185 @@
+/* Dashboard empty / loading states — scoped under .v-dashboard */
+/* ── Offline Toast ── */
+
+/* Bottom of card */
+.v-dashboard .d-bottom { margin-top: auto; position: relative; z-index: 10; display: flex; justify-content: flex-end; align-items: center; padding-top: 14px; }
+.v-dashboard .d-bottom.has-toggle { justify-content: space-between; align-items: center; }
+.v-dashboard .d-bottom.has-toggle.no-icon { justify-content: flex-end; }
+.v-dashboard .d-icon {
+  width: 48px; height: 48px; border-radius: 16px; background: var(--surface-secondary);
+  border: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: center; font-size: 19px;
+  transition: var(--transition); margin-top: auto; position: relative; z-index: 10;
+  color: var(--text-secondary);
+}
+.v-dashboard .device-card.online .d-icon {
+  background: linear-gradient(135deg, #34D399 0%, #10B981 100%); color: #fff;
+  border-color: transparent;
+  box-shadow: 0 6px 14px rgba(16,185,129,0.35), 0 0 0 4px var(--online-dim);
+}
+.v-dashboard .device-card.checking .d-icon { color: var(--text-tertiary); }
+
+/* Embedded device model image sitting at bottom-left of card so it never overlaps the toggle on the right */
+.v-dashboard .d-model-large {
+  position: absolute;
+  bottom: -10px;
+  left: -10px;
+  width: 110px;
+  height: 110px;
+  object-fit: contain;
+  filter: drop-shadow(0 15px 25px rgba(0,0,0,0.15));
+  transition: var(--transition);
+  pointer-events: none;
+  z-index: 1;
+}
+.v-dashboard .device-card.online .d-model-large {
+  filter: drop-shadow(0 20px 30px rgba(16,185,129,0.35));
+  transform: scale(1.06);
+}
+[data-theme="dark"] .v-dashboard .d-model-large { filter: drop-shadow(0 15px 25px rgba(0,0,0,0.6)); }
+
+/* When quick-control toggle is off/absent, center the image horizontally from the left instead of pinning to bottom-left */
+.v-dashboard .d-model-large.centered {
+  left: 50%;
+  transform: translateX(-50%);
+}
+.v-dashboard .device-card.online .d-model-large.centered {
+  transform: translateX(-50%) scale(1.06);
+}
+
+/* Three-dot "more options" button on device card */
+.v-dashboard .d-more-btn {
+  width: 26px; height: 26px; border-radius: 8px; flex-shrink: 0;
+  background: transparent; border: none;
+  display: flex; align-items: center; justify-content: center;
+  color: var(--text-tertiary); font-size: 14px; cursor: pointer;
+  transition: var(--transition); z-index: 10; position: relative;
+}
+.v-dashboard .d-more-btn:active { transform: scale(0.9); background: var(--surface-secondary); color: var(--text-secondary); }
+.v-dashboard .d-header-actions { display: flex; align-items: center; gap: 8px; z-index: 10; position: relative; flex-shrink: 0; }
+
+/* Device menu popover (mirrors .profile-popover styling) */
+.v-dashboard .device-menu-popover {
+  position: fixed; width: 220px;
+  background: var(--surface-sheet);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-md);
+  z-index: 600;
+  overflow: hidden;
+  opacity: 0; pointer-events: none;
+  transform: translateY(-8px) scale(0.97);
+  transform-origin: top right;
+  transition: opacity 0.2s cubic-bezier(0.25,1,0.5,1), transform 0.2s cubic-bezier(0.25,1,0.5,1);
+}
+.v-dashboard .device-menu-popover.open { opacity: 1; pointer-events: all; transform: translateY(0) scale(1); }
+.v-dashboard .device-menu-header {
+  padding: 12px 14px 10px;
+  border-bottom: 1px solid var(--border);
+}
+.v-dashboard .device-menu-header-name {
+  font-size: 13px; font-weight: 700; color: var(--text-primary);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  line-height: 1.3;
+}
+.v-dashboard .device-menu-header-id {
+  font-size: 10.5px; font-weight: 500; color: var(--text-tertiary);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  margin-top: 2px; letter-spacing: 0.2px;
+}
+.v-dashboard .device-menu-item {
+  display: flex; align-items: center; gap: 10px;
+  padding: 13px 14px; font-size: 13.5px; font-weight: 600;
+  color: var(--text-primary); cursor: pointer; transition: background 0.15s;
+  border-bottom: 1px solid var(--border);
+}
+.v-dashboard .device-menu-item:last-child { border-bottom: none; }
+.v-dashboard .device-menu-item:active { background: var(--surface-secondary); }
+.v-dashboard .device-menu-item i { width: 16px; text-align: center; font-size: 13px; color: var(--text-secondary); }
+.v-dashboard .device-menu-item.danger { color: var(--danger); }
+.v-dashboard .device-menu-item.danger i { color: var(--danger); }
+.v-dashboard .device-menu-item.disabled { opacity: 0.45; cursor: not-allowed; pointer-events: none; }
+
+/* Overlay used to close device menu popover on outside click */
+.v-dashboard .device-menu-overlay {
+  position: fixed; inset: 0; z-index: 590; background: transparent;
+  display: none;
+}
+.v-dashboard .device-menu-overlay.show { display: block; }
+
+/* Remove-scope choice sheet items reuse .sheet-item; device select list reuses .sheet-item too */
+.v-dashboard .remove-scope-item .item-icon.danger-soft { background: var(--danger-dim); border-color: rgba(255,69,58,0.2); color: var(--danger); }
+
+/* ── Empty / Loading State ── */
+.v-dashboard .state-block {
+  grid-column: 1 / -1;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  padding: 60px 20px; gap: 14px; text-align: center;
+}
+.v-dashboard .state-icon {
+  width: 56px; height: 56px; border-radius: var(--radius-md);
+  background: var(--surface-secondary); border: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: center;
+  color: var(--text-secondary); font-size: 1.2rem;
+}
+.v-dashboard .state-title { font-size: 1rem; font-weight: 600; color: var(--text-secondary); }
+.v-dashboard .state-sub { font-size: 0.8rem; color: var(--text-tertiary); line-height: 1.5; max-width: 220px; }
+.v-dashboard .spinner {
+  width: 24px; height: 24px;
+  border: 2px solid var(--border);
+  border-top-color: var(--active-light);
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg) } }
+
+/* Layout variants */
+/* ── List layout ── */
+.v-dashboard .device-grid.layout-list {
+  grid-template-columns: 1fr;
+  gap: 10px;
+}
+.v-dashboard .device-grid.layout-list .device-card {
+  min-height: unset;
+  padding: 14px 16px;
+  flex-direction: row;
+  align-items: center;
+  gap: 0;
+  border-radius: var(--radius-md);
+}
+/* Hide the big floating image in list mode — card is too flat for it */
+.v-dashboard .device-grid.layout-list .d-model-large { display: none; }
+/* Header becomes a horizontal flex row filling available space */
+.v-dashboard .device-grid.layout-list .d-header {
+  flex: 1;
+  flex-direction: row;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+.v-dashboard .device-grid.layout-list .d-info {
+  flex: 1;
+  min-width: 0;
+  gap: 3px;
+}
+.v-dashboard .device-grid.layout-list .d-name {
+  font-size: 14px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.v-dashboard .device-grid.layout-list .d-state { font-size: 11px; }
+/* Toggle: inline to the left of the text row */
+.v-dashboard .device-grid.layout-list .d-bottom { display: none; }
+.v-dashboard .device-grid.layout-list .d-bottom.has-toggle {
+  display: flex;
+  margin-top: 0;
+  padding-top: 0;
+  width: auto;
+  flex-shrink: 0;
+  order: -1; /* toggle appears before d-header */
+  margin-right: 14px;
+}
+/* Status dot aligns to center in single-line list row */
+.v-dashboard .device-grid.layout-list .d-status-row { align-items: center; }
+.v-dashboard .device-grid.layout-list .card-status-dot { margin-top: 0; }

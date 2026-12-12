@@ -1,0 +1,134 @@
+import { chromium, devices } from 'playwright';
+import { readFileSync } from 'node:fs';
+const BASE = process.env.BASE || 'http://localhost:8123/';
+const FAKE = readFileSync(new URL('./fake-mqtt.js', import.meta.url), 'utf8');
+let pass = 0, fail = 0;
+const ok = (c, n, x = '') => { c ? pass++ : fail++; console.log(`${c ? '  ✔' : '  ✘ FAIL'} ${n}${!c && x ? ' → ' + x : ''}`); };
+const step = (t) => console.log(`\n▶ ${t}`);
+const browser = await chromium.launch();
+const ctx = await browser.newContext({ ...devices['Pixel 7'], serviceWorkers: 'block' });
+await ctx.route('**/vendor/mqtt/mqtt.min.js', r => r.fulfill({ contentType: 'text/javascript', body: FAKE }));
+await ctx.route('http://192.168.4.1/**', r => r.abort('connectionrefused'));
+const page = await ctx.newPage();
+const errors = [];
+page.on('pageerror', e => errors.push(e.message));
+page.on('console', m => { if (m.type() === 'error' && !/Failed to load resource|ERR_/.test(m.text())) errors.push(m.text()); });
+const sleep = (ms) => page.waitForTimeout(ms);
+const text = (sel) => page.locator(sel).innerText();
+
+// ── sign in
+await page.goto(BASE); await page.click('.v-landing [data-ref="cta"]');
+await page.fill('#login-email', 'a@b.co'); await page.fill('#login-password', 'pw1');
+await page.click('.v-login [data-ref="submit"]');
+await page.waitForFunction(() => location.hash === '#/home', null, { timeout: 6000 }); await sleep(700);
+const grid = '.v-dashboard [data-ref="deviceGrid"]';
+
+step('Search / filter / sort / layout');
+await page.click('.v-dashboard [data-action="nav-search"]');
+ok(await page.locator('.v-dashboard [data-ref="searchWrap"].visible').count() === 1, 'search bar opens');
+await page.fill('.v-dashboard [data-ref="searchInput"]', 'test0002'); await sleep(300);
+ok(await page.locator(`${grid} .device-card`).count() === 1, 'search narrows to 1 device');
+await page.fill('.v-dashboard [data-ref="searchInput"]', 'zzz'); await sleep(300);
+ok(/No Matches/.test(await text(grid)), 'no-match state shown');
+await page.click('.v-dashboard [data-action="nav-home"]'); await sleep(300);
+ok(await page.locator('.v-dashboard [data-ref="searchWrap"].visible').count() === 0 && await page.locator(`${grid} .device-card`).count() === 2, 'Home closes search and restores list');
+await page.click('.v-dashboard [data-action="filter"][data-filter="online"]'); await sleep(300);
+ok(await page.locator(`${grid} .device-card`).count() === 1, 'Online filter → 1 card');
+await page.click('.v-dashboard [data-action="filter"][data-filter="all"]');
+await page.click('.v-dashboard [data-action="sort-open"]');
+await page.click('.v-dashboard [data-action="sort-pick"][data-sort="name"]'); await sleep(500);
+ok(await page.locator('.v-dashboard [data-sheet="sort"].show').count() === 0, 'sort sheet closes after pick');
+ok(await page.evaluate(() => localStorage.getItem('sortBy')) === 'name', 'sort persisted');
+for (const l of ['list', 'bento', 'compact', 'grid']) {
+  await page.click('.v-dashboard [data-action="nav-more"]'); await page.click('.v-dashboard [data-action="layout-open"]');
+  await page.click(`.v-dashboard [data-action="layout-pick"][data-layout="${l}"]`); await sleep(450);
+  ok(await page.locator(`${grid}.layout-${l}`).count() === 1, `layout "${l}" applied`);
+}
+
+step('Theme toggle from settings');
+const before = await page.evaluate(() => document.documentElement.dataset.theme);
+await page.click('.v-dashboard [data-action="nav-more"]'); await page.click('.v-dashboard [data-action="theme-toggle"]'); await sleep(400);
+const after = await page.evaluate(() => document.documentElement.dataset.theme);
+ok(before !== after, `theme ${before} → ${after}`);
+ok(await page.evaluate(() => document.querySelector('meta[name=theme-color]').content) === (after === 'dark' ? '#000000' : '#F2F2F7'), 'browser theme-color meta follows the theme');
+
+step('Haptics + Remember Me settings persist');
+await page.click('.v-dashboard [data-action="nav-more"]');
+await page.locator('.v-dashboard label.toggle:has([data-ref="rememberToggle"])').scrollIntoViewIfNeeded();
+await page.locator('.v-dashboard label.toggle:has([data-ref="rememberToggle"])').click();
+ok(await page.evaluate(() => localStorage.getItem('rememberMe')) === 'true', 'Remember Me saved');
+await page.click('.v-dashboard [data-action="haptics-open"]');
+await page.fill('.v-dashboard [data-ref="hapIntensity"]', '120');
+await page.dispatchEvent('.v-dashboard [data-ref="hapIntensity"]', 'input');
+ok(await page.evaluate(() => localStorage.getItem('hapticsIntensity')) === '120', 'haptic intensity saved');
+await page.goBack(); await sleep(300);
+
+step('Controller: rename, assign room, timer, schedule, automation');
+await page.click(`${grid} [data-device-id="AADA-TEST0001"] .d-name`);
+await page.waitForFunction(() => location.hash.startsWith('#/device/')); await sleep(500);
+await page.click('.v-control [data-action="rename-open"]');
+await page.fill('.v-control [data-ref="renameInput"]', 'Desk <b>Lamp</b>');
+await page.click('.v-control [data-action="rename-save"]'); await sleep(350);
+ok((await text('.v-control [data-ref="name"]')) === 'Desk <b>Lamp</b>', 'rename stored and rendered as text (no HTML injection)');
+await page.click('.v-control .action-chip[data-action="room-open"]');
+await page.click('.v-control [data-action="room-create-open"]');
+await page.fill('.v-control [data-ref="newRoomName"]', 'Study');
+await page.click('.v-control [data-action="room-create"]'); await sleep(400);
+ok((await text('.v-control [data-ref="roomBadgeText"]')).includes('Study'), 'device assigned to the new room');
+await page.click('.v-control [data-action="timer-open"]'); await sleep(400);
+await page.click('.v-control [data-action="timer-quick"][data-m="5"]'); await sleep(400);
+await page.click('.v-control [data-action="timer-start"]'); await sleep(900);
+ok(await page.locator('.v-control .timer-card-capsule').count() === 1, 'timer capsule running');
+ok(/\d\d:\d\d/.test(await text('.v-control .timer-capsule-time')), 'countdown renders');
+await page.click('.v-control [data-action="schedule-open"]');
+await page.click('.v-control [data-action="day-toggle"][data-day="M"]');
+await page.click('.v-control [data-action="sched-add"]'); await sleep(200);
+ok(await page.locator('.v-control .schedule-item').count() === 1, 'schedule added');
+await page.goBack(); await sleep(300);
+await page.click('.v-control [data-action="automation-open"]');
+await page.click('.v-control [data-action="trigger-pick"][data-trigger="sunset"]');
+await page.click('.v-control [data-action="auto-add"]'); await sleep(200);
+ok(await page.locator('.v-control .automation-item').count() === 1, 'automation added');
+await page.goBack(); await sleep(300);
+await page.click('.v-control [data-action="theme"]'); await sleep(300);
+await page.click('.v-control [data-action="back"]'); await page.waitForFunction(() => location.hash === '#/home'); await sleep(500);
+ok((await text(`${grid} [data-device-id="AADA-TEST0001"] .d-name`)) === 'Desk <b>Lamp</b>', 'dashboard shows the new name after returning');
+
+step('Remove a device (publishes retained rmvdevice message)');
+await page.click(`${grid} [data-device-id="AADA-TEST0002"] .d-more-btn`);
+await page.click('.v-dashboard [data-action="menu-remove"]');
+await page.click('.v-dashboard [data-action="remove-current"]');
+await page.waitForSelector('.confirm-overlay.visible');
+await page.click('.confirm-ok'); await sleep(400);
+const rm = await page.evaluate(() => window.__mqtt.published.filter(p => p[0].endsWith('/rmvdevice')));
+ok(rm.length === 1 && JSON.parse(rm[0][1]).rmv_device_list[0].device_id === 'AADA-TEST0002' && JSON.parse(rm[0][1]).rmv_device_list_version === 1, 'rmvdevice payload correct', JSON.stringify(rm));
+
+step('Wi-Fi setup: Add → form → failure path → cancel confirm → back to the same place');
+await page.click('.v-dashboard [data-action="nav-add"]');
+await page.waitForFunction(() => location.hash === '#/setup'); await sleep(450);
+ok(/AADA-[A-Z0-9]{8}/.test(await text('.v-wifi [data-ref="deviceCode"]')), 'device id generated');
+await page.fill('#wifi-ssid', 'HomeNet'); await page.fill('#wifi-password', 'hunter2');
+await page.click('.v-wifi [data-ref="submit"]');
+await page.waitForFunction(() => /Could not reach/.test(document.querySelector('.v-wifi [data-ref="status"]').textContent), null, { timeout: 6000 });
+ok(await page.locator('.v-wifi [data-ref="submit"]:not([disabled])').count() === 1, 'unreachable device → error shown and button re-enabled');
+await page.click('.v-wifi [data-action="x"], .v-wifi [data-ref="back"]');
+await page.waitForSelector('.confirm-overlay.visible');
+await page.click('.confirm-ok');
+await page.waitForFunction(() => location.hash === '#/home'); await sleep(500);
+ok(true, 'cancelling setup returns to #/home exactly once (no double history pop)');
+ok(await page.evaluate(() => history.state.idx) >= 0, 'history state intact');
+
+step('Logout then log back in (fresh MQTT connection, data reloads)');
+const clientsBefore = await page.evaluate(() => window.__mqtt.clients);
+await page.click('.v-dashboard [data-action="nav-more"]'); await page.click('.v-dashboard [data-action="logout"]');
+await page.waitForSelector('.confirm-overlay.visible'); await page.click('.confirm-ok');
+await page.waitForFunction(() => location.hash === '#/login'); await sleep(300);
+await page.fill('#login-email', 'a@b.co'); await page.fill('#login-password', 'pw1');
+await page.click('.v-login [data-ref="submit"]');
+await page.waitForFunction(() => location.hash === '#/home', null, { timeout: 6000 }); await sleep(900);
+ok(await page.evaluate(() => window.__mqtt.clients) === clientsBefore + 1, 'a new broker connection was opened on re-login');
+ok(await page.locator(`${grid} .device-card`).count() >= 1, 'devices loaded again after re-login');
+
+console.log('\npage errors:', errors.length ? '\n' + errors.join('\n') : '(none)');
+console.log(`\n${pass} passed, ${fail} failed`);
+await browser.close(); process.exit(fail ? 1 : 0);

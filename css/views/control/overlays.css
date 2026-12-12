@@ -1,0 +1,99 @@
+/* Controller misc overlays (timer capsule, toggle labels) — scoped under .v-control */
+/* ── Toast ── */
+
+    /* Empty state */
+    .v-control .empty-rooms {
+      text-align: center; padding: 28px 20px;
+      color: var(--text-secondary); font-size: 14px; font-weight: 500;
+    }
+    .v-control .empty-rooms i { font-size: 28px; margin-bottom: 10px; display: block; color: var(--text-tertiary); }
+
+    /* ── Timer Capsule (replaces icon in timer card when active) ── */
+    .v-control #timerCardIconSlot.capsule-active {
+      background: transparent !important;
+      width: auto; height: auto; border-radius: 0;
+    }
+    .v-control .timer-card-capsule {
+      display: flex; flex-direction: column; align-items: center; gap: 2px;
+      animation: capsuleIn 0.38s cubic-bezier(0.34,1.3,0.64,1) both;
+    }
+    @keyframes capsuleIn {
+      from { opacity: 0; transform: scale(0.6); }
+      to   { opacity: 1; transform: scale(1); }
+    }
+    .v-control .timer-capsule-time {
+      font-size: 13px; font-weight: 800;
+      font-variant-numeric: tabular-nums; letter-spacing: -0.5px;
+      color: var(--active-light);
+      line-height: 1;
+    }
+    .v-control .timer-capsule-bar-wrap {
+      width: 32px; height: 3px; border-radius: 2px;
+      background: rgba(255,159,10,0.18);
+      overflow: hidden;
+    }
+    .v-control .timer-capsule-bar {
+      height: 100%; border-radius: 2px;
+      background: var(--active-light);
+      transition: width 1s linear;
+    }
+
+    /* ── Upcoming tag in sheet header ── */
+    .v-control .sheet-upcoming-tag {
+      font-size: 9px; font-weight: 800; text-transform: uppercase;
+      letter-spacing: 1.2px; padding: 3px 7px; border-radius: 100px;
+      background: rgba(255,159,10,0.13); color: var(--active-light);
+      border: 1px solid rgba(255,159,10,0.28);
+      line-height: 1; flex-shrink: 0;
+      margin-left: auto;
+    }
+    [data-theme="light"] .v-control .sheet-upcoming-tag {
+      background: rgba(255,149,0,0.10); color: #C97000;
+      border-color: rgba(255,149,0,0.25);
+    }
+
+    /* ── ON/OFF labels inside toggle track ── */
+    /*
+      Track inner width: 72px - 3px borders = 69px.
+      Thumb: 30px wide, 4px from edge.
+      OFF → thumb at left (4-34px), free zone is right side → "OFF" anchored right:6px
+      ON  → thumb at right (36-66px), free zone is left side → "ON" anchored left:6px
+    */
+    .v-control .toggle-track-labels {
+      position: absolute; inset: 0;
+      pointer-events: none;
+      z-index: 3;
+    }
+    .v-control .toggle-track-label {
+      position: absolute;
+      top: 50%; transform: translateY(-50%);
+      font-size: 8.5px; font-weight: 900;
+      letter-spacing: 0.3px; line-height: 1;
+      transition: opacity 0.28s ease;
+    }
+    /* "ON" — anchored to left clear zone, shown when toggle is ON */
+    .v-control .toggle-track-label.tl-on {
+      left: 7px;
+      color: rgba(255,255,255,0.92);
+      opacity: 0;
+    }
+    /* "OFF" — anchored to right clear zone, shown when toggle is OFF */
+    .v-control .toggle-track-label.tl-off {
+      right: 7px;
+      color: rgba(255,255,255,0.55);
+      opacity: 1;
+    }
+    [data-theme="light"] .v-control .toggle-track-label.tl-off {
+      color: rgba(0,0,0,0.65);
+    }
+    /* ON label on green track is white in both themes — no override needed */
+    /* When ON: show "ON" on left, hide "OFF" on right */
+    .v-control .power-toggle-switch.toggle-on .toggle-track-label.tl-on  { opacity: 1; }
+    .v-control .power-toggle-switch.toggle-on .toggle-track-label.tl-off { opacity: 0; }
+    /* Pending: both hidden */
+    .v-control .power-toggle-switch.toggle-pending .toggle-track-label { opacity: 0; }
+    /* Disabled / offline: both hidden */
+    .v-control .power-toggle-switch.disabled .toggle-track-label { opacity: 0; }
+    /* Offline with last-known: show dimmed label on the correct side */
+    .v-control .power-toggle-switch.disabled[data-last-known="ON"]  .toggle-track-label.tl-on  { opacity: 0.4; }
+    .v-control .power-toggle-switch.disabled[data-last-known="OFF"] .toggle-track-label.tl-off { opacity: 0.4; }
